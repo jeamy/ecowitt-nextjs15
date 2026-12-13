@@ -32,28 +32,47 @@ async function writeState(state: GtsNotifyState) {
   await fs.writeFile(file, JSON.stringify(state, null, 2), "utf8");
 }
 
-export function buildGtsMail(to: string, result: GtsResult, options: { test?: boolean } = {}): MailMessage {
+export function buildGtsMail(
+  to: string,
+  result: GtsResult,
+  options: { test?: boolean; report?: boolean; now?: Date } = {}
+): MailMessage {
+  const banner = options.test
+    ? ["*** Testmail der Ecowitt-Wetterstation – der Versand funktioniert. ***", ""]
+    : options.report
+      ? [`Auswertung ${result.year} aus den gespeicherten Daten der Ecowitt-Wetterstation.`, ""]
+      : [];
   const lines = [
-    ...(options.test ? ["*** Testmail der Ecowitt-Wetterstation – der Versand funktioniert. ***", ""] : []),
-    ...describeGts(result).map((line, index) => (index === 0 ? line.replace(/^(Ja|Nein)\. /, "") : line)),
+    ...banner,
+    ...describeGts(result, options.now).map((line, index) => (index === 0 ? line.replace(/^(Ja|Nein)\. /, "") : line)),
     "",
     "Warum erst ab 200 °C düngen?",
     "• Nährstoffaufnahme: Darunter ruhen Gräser und Bodenmikroorganismen noch, Stickstoff wird nicht verarbeitet.",
     "• Schutz vor Auswaschung: Zu früh ausgebrachter Dünger wird ungenutzt ausgespült und belastet als Nitrat das Grundwasser.",
     "• Günstigster Zeitpunkt: Um die 200-Grad-Marke (im Hausgarten oft schon ab 150 °C) starten die Wurzeln und verwerten den Dünger am effizientesten.",
   ];
-  return {
-    to,
-    subject: GTS_MAIL_SUBJECT,
-    text: lines.join("\n"),
-  };
+  const subject = options.report && result.reachedDate
+    ? `${GTS_MAIL_SUBJECT} – ${result.year} am ${formatGtsDate(result.reachedDate)}`
+    : options.report
+      ? `Grünlandtemperatursumme ${result.year}: 200 °C nicht erreicht`
+      : GTS_MAIL_SUBJECT;
+  return { to, subject, text: lines.join("\n") };
 }
 
-export async function sendGtsTestMail(now = new Date(), transport?: Transporter) {
+/**
+ * Test mail with the current year's GTS, or, when `year` names an earlier
+ * year, a report of when that year reached the threshold.
+ */
+export async function sendGtsTestMail(now = new Date(), transport?: Transporter, year?: number) {
   const to = gtsRecipientsFromEnv();
   if (!to) throw new Error("GTS_ALERT_TO is not configured");
-  const result = await loadGrasslandTemperatureSum(now.getFullYear(), localIsoDate(now));
-  const info = await sendMail(buildGtsMail(to, result, { test: true }), transport);
+  const currentYear = now.getFullYear();
+  const target = year ?? currentYear;
+  if (!Number.isInteger(target) || target < 1900 || target > currentYear) throw new Error(`Invalid year: ${year}`);
+  const report = target < currentYear;
+  const result = await loadGrasslandTemperatureSum(target, report ? `${target}-12-31` : localIsoDate(now));
+  if (result.validDays === 0) throw new Error(`No daily data for ${target}`);
+  const info = await sendMail(buildGtsMail(to, result, report ? { report: true, now } : { test: true, now }), transport);
   return { to, gts: result, ...info };
 }
 

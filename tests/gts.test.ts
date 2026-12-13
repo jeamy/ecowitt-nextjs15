@@ -110,6 +110,16 @@ test("GTS mail is rendered and sent through the configured transport", async () 
   assert.deepEqual(info.envelope?.to, ["garden@example.com"]);
 });
 
+test("GTS report mail for a past year names the crossing date", () => {
+  const rows = yearRows(2025, (month) => (month <= 2 ? 2 : 6));
+  const gts = computeGrasslandTemperatureSum(rows, 2025);
+  const mail = buildGtsMail("garden@example.com", gts, { report: true, now: new Date("2026-12-13T12:00:00") });
+  assert.equal(mail.subject, `${GTS_MAIL_SUBJECT} – 2025 am ${gts.reachedDate!.slice(8, 10)}.${gts.reachedDate!.slice(5, 7)}.2025`);
+  assert.match(mail.text, /^Auswertung 2025/);
+  assert.match(mail.text, /Damit begann 2025 die nachhaltige Vegetationsperiode/);
+  assert.doesNotMatch(mail.text, /Testmail/);
+});
+
 test("GTS notifier sends once per year and skips stale crossings", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "gts-"));
   const saved = { ...process.env };

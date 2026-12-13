@@ -18,7 +18,7 @@
     "chart.js": "4.5.1",
     "chartjs-plugin-zoom": "2.2.0",
     "i18next": "26.5.3",
-    "next": "16.4.2",
+    "next": "16.5.1",
     "nodemailer": "10.6.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -32,7 +32,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "tsx": "4.23.15",
     "typescript": "6.0.3"

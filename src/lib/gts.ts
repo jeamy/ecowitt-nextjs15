@@ -135,12 +135,15 @@ export function formatGtsDate(iso: string) {
 }
 
 /** German plain-text summary, shared by chat answers and notification mails. */
-export function describeGts(result: GtsResult) {
+export function describeGts(result: GtsResult, now = new Date()) {
+  const past = result.year < now.getFullYear();
   const sumText = `${formatGtsNumber(result.sum)} °C`;
   const lines: string[] = [];
   if (result.reached && result.reachedDate) {
     lines.push(`Ja. Die Grünlandtemperatursumme ${result.year} hat ${result.threshold} °C am ${formatGtsDate(result.reachedDate)} erreicht; Stand ${formatGtsDate(result.asOf)}: ${sumText}.`);
-    lines.push("Damit hat die nachhaltige Vegetationsperiode begonnen – Gräser und Boden nehmen Dünger jetzt optimal auf.");
+    lines.push(past
+      ? `Damit begann ${result.year} die nachhaltige Vegetationsperiode – ab diesem Tag konnten Gräser und Boden Dünger optimal aufnehmen.`
+      : "Damit hat die nachhaltige Vegetationsperiode begonnen – Gräser und Boden nehmen Dünger jetzt optimal auf.");
   } else {
     const remaining = Math.max(0, result.threshold - result.sum);
     lines.push(`Nein. Die Grünlandtemperatursumme ${result.year} liegt am ${formatGtsDate(result.asOf)} bei ${sumText}; bis ${result.threshold} °C fehlen noch ${formatGtsNumber(remaining)} °C.`);
