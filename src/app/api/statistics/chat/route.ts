@@ -84,6 +84,9 @@ function answerContradictsFacts(answer: string, facts: StatisticsChatFacts) {
     const deniesComparison = /keine vergleichsdaten|keine historischen vergleichsdaten|ausschliesslich.*tagesdaten|ausschlieslich.*tagesdaten|nur.*tagesdaten/.test(normalized);
     if (!startsCorrectly || deniesComparison) return true;
   }
+  if (facts.operation === "grassland_temperature_sum" && facts.gts && facts.gts.validDays > 0) {
+    if (!normalized.trim().startsWith(facts.gts.reached ? "ja" : "nein")) return true;
+  }
   for (const value of facts.values || []) {
     if (!value.label || value.validDays <= 0) continue;
     const label = value.label.toLocaleLowerCase("de-DE");
@@ -130,7 +133,7 @@ export async function POST(req: NextRequest) {
     const dataRevision = await getStatisticsChatDataRevision();
     const cacheKey = statisticsChatFingerprint({
       schemaVersion: "ecowitt.statistics-chat-answer.v1",
-      promptVersion: "statistics-chat-prompt-v2-condition-items",
+      promptVersion: "statistics-chat-prompt-v3-grassland-temperature-sum",
       message,
       intent,
       locale,

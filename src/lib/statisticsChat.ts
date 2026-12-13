@@ -5,6 +5,7 @@ import {
   readStatistics,
   type DailyAggregateRow,
 } from "@/lib/statistics";
+import { computeGrasslandTemperatureSum, describeGts } from "@/lib/gts";
 import { computeSensorStatisticsChatFacts, extractSensorQuestion } from "@/lib/statisticsChatSensors";
 import type {
   StatisticsChatFacts,
@@ -436,8 +437,29 @@ function asksRecordCheck(normalized: string, requestedDay: StatisticsChatPeriod 
     && /(?:tag|wert|temperatur|regen|niederschlag|wind|boe|boeen|böe|böen)/.test(normalized);
 }
 
+function asksGrasslandTemperatureSum(normalized: string) {
+  return /gruenlandtemp|gruenland-temp|gruenland temp|\bgts\b|duengen|duenger|duengung|grassland temperature|fertili[sz]/.test(normalized);
+}
+
+/** GTS questions: the named year, or the current year up to today. */
+function grasslandIntent(years: number[], now: Date): StatisticsChatIntent {
+  const currentYear = now.getFullYear();
+  const year = years.length ? years[years.length - 1] : currentYear;
+  const today = localIsoDate(now);
+  const end = year === currentYear ? today : `${year}-12-31`;
+  return {
+    operation: "grassland_temperature_sum",
+    metric: "grassland_temperature_sum",
+    unit: "°C",
+    periods: [{ label: year === currentYear ? `${year} bis ${today}` : String(year), start: `${year}-01-01`, end }],
+  };
+}
+
 export function parseStatisticsQuestion(message: string, now = new Date()): StatisticsChatIntent {
   const normalized = normalizeQuestion(message);
+  // Before every other branch: "Grünlandtemperatursumme" contains "temperatur"
+  // and "ab 200" would read as a threshold question.
+  if (asksGrasslandTemperatureSum(normalized)) return grasslandIntent(extractYears(message), now);
   const requestedDay = extractDayPeriod(message, now);
   const years = extractYears(message);
   const periods = years.length ? yearPeriods(years) : [
@@ -1032,6 +1054,23 @@ export async function computeStatisticsChatFacts(intent: StatisticsChatIntent): 
 export function computeStatisticsChatFactsFromDailyRows(intent: StatisticsChatIntent, rows: DailyAggregateRow[]): StatisticsChatFacts {
   const warnings: string[] = [];
 
+  if (intent.operation === "grassland_temperature_sum") {
+    const period = intent.periods[0];
+    const year = Number(period.start.slice(0, 4));
+    const gts = computeGrasslandTemperatureSum(rows, year, period.end);
+    if (gts.validDays === 0) warnings.push(`Für ${year} liegen keine Tagesmittel vor.`);
+    else if (gts.missingDays > 0) warnings.push(`Für ${gts.missingDays} von ${gts.expectedDays} Tagen fehlen Tagesmittel; die Summe kann zu niedrig sein.`);
+    return {
+      operation: intent.operation,
+      metric: intent.metric,
+      unit: intent.unit,
+      periods: intent.periods,
+      value: gts.sum,
+      gts,
+      warnings,
+    };
+  }
+
   if (intent.operation === "unit_conversion") {
     const conv = intent.conversion;
     if (!conv) {
@@ -1474,6 +1513,10 @@ export function computeStatisticsChatFactsFromDailyRows(intent: StatisticsChatIn
 }
 
 export function formatStatisticsChatAnswer(facts: StatisticsChatFacts) {
+  if (facts.operation === "grassland_temperature_sum") {
+    if (!facts.gts || facts.gts.validDays === 0) return `Für ${facts.periods[0]?.label || "den angefragten Zeitraum"} liegen keine Tagesmittel vor; die Grünlandtemperatursumme kann nicht berechnet werden.`;
+    return describeGts(facts.gts).join(" ");
+  }
   const valueText = (value: number | null, unit: string) => value === null ? "keine gültigen Daten" : `${value.toLocaleString("de-DE", { maximumFractionDigits: 2 })} ${unit}`;
   if (facts.operation === "unit_conversion") {
     const conv = facts.conversion;

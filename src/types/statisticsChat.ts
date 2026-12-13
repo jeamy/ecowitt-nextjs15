@@ -1,3 +1,5 @@
+import type { GtsResult } from "@/lib/gts";
+
 export type StatisticsChatMode = "local_fallback" | "sidecar";
 
 export type StatisticsChatOperation =
@@ -13,7 +15,8 @@ export type StatisticsChatOperation =
   | "aggregate_period"
   | "rank_periods"
   | "availability"
-  | "unit_conversion";
+  | "unit_conversion"
+  | "grassland_temperature_sum";
 
 export interface StatisticsChatPeriod {
   label: string;
@@ -57,6 +60,8 @@ export interface StatisticsChatIntent {
 
 export interface StatisticsChatFacts {
   operation: StatisticsChatOperation;
+  /** Grünlandtemperatursumme, set for operation grassland_temperature_sum. */
+  gts?: GtsResult;
   metric: string;
   unit: string;
   dataset?: "main" | "allsensors";

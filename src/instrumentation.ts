@@ -6,6 +6,7 @@ declare global {
   var __statsPoller: NodeJS.Timer | undefined;
   // eslint-disable-next-line no-var
   var __forecastPoller: NodeJS.Timer | undefined;
+  var __gtsPoller: NodeJS.Timer | undefined;
 }
 
 /**
@@ -83,6 +84,23 @@ export async function register() {
         console.error("[stats] Background recompute failed:", e);
       }
     }, statsIntervalMs);
+  }
+
+  // Grünlandtemperatursumme: check every 6 h, mail once per year when 200 °C is reached
+  if (!global.__gtsPoller) {
+    const runGtsCheck = async () => {
+      try {
+        const { checkGtsAndNotify } = await import("@/lib/server/gtsNotifier");
+        const result = await checkGtsAndNotify();
+        if (result.status === "sent" || result.status === "stale_skipped") {
+          console.log(`[gts] ${result.status}: reached ${result.state.reachedDate}`);
+        }
+      } catch (e) {
+        console.error("[gts] check failed:", e);
+      }
+    };
+    setTimeout(runGtsCheck, 60_000);
+    global.__gtsPoller = setInterval(runGtsCheck, 6 * 60 * 60 * 1000);
   }
 
   // Schedule daily forecast storage at 20:00 (8 PM)
