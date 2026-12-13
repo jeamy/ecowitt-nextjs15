@@ -312,7 +312,7 @@ export async function storeForecastForStation(stationId: string) {
         // Fetch from external API directly
         if (sourceName === 'geosphere') {
           // CRITICAL: Geosphere forecast API uses lat_lon, NOT station_ids! (station_ids returns 422 error)
-          const url = `https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/ensemble-v1-1h-2500m?parameters=t2m_p50,rr_p50,u10m_p50,v10m_p50&lat_lon=${lat},${lon}`;
+          const url = `https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/ensemble-v2-1h-1km?parameters=2t_p50,tp_p50,10u_p50,10v_p50&lat_lon=${lat},${lon}`;
           console.log(`[forecast-store] Fetching Geosphere: ${url}`);
           const res = await fetch(url);
           console.log(`[forecast-store] Geosphere response status: ${res.status}`);
@@ -327,10 +327,10 @@ export async function storeForecastForStation(stationId: string) {
           if (data && data.features && data.features.length > 0 && data.timestamps) {
             const feature = data.features[0];
             if (feature.properties && feature.properties.parameters) {
-              const tempData = feature.properties.parameters.t2m_p50?.data || [];
-              const precipData = feature.properties.parameters.rr_p50?.data || [];
-              const uWindData = feature.properties.parameters.u10m_p50?.data || [];
-              const vWindData = feature.properties.parameters.v10m_p50?.data || [];
+              const tempData = feature.properties.parameters["2t_p50"]?.data || [];
+              const precipData = feature.properties.parameters["tp_p50"]?.data || [];
+              const uWindData = feature.properties.parameters["10u_p50"]?.data || [];
+              const vWindData = feature.properties.parameters["10v_p50"]?.data || [];
               const timestamps = data.timestamps || [];
 
               tempData.forEach((tempValue: any, index: number) => {

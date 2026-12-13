@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 // Geosphere API endpoints
 const TAWES_STATIONS_ENDPOINT = "https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min/metadata";
-const FORECAST_ENDPOINT = "https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/ensemble-v1-1h-2500m";
+const FORECAST_ENDPOINT = "https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/ensemble-v2-1h-1km";
 
 // Cache for station data to avoid repeated API calls
 let stationsCache: any = null;
@@ -90,8 +90,8 @@ export async function GET(req: Request) {
       }
 
       // Fetch forecast data for the specified station coordinates
-      // We'll get temperature (t2m_p50), precipitation (rr_p50), and wind (u10m_p50, v10m_p50) for the next 7 days
-      const params = "t2m_p50,rr_p50,u10m_p50,v10m_p50";
+      // We'll get temperature (2t_p50), precipitation (tp_p50), and wind (10u_p50, 10v_p50) for the next 7 days
+      const params = "2t_p50,tp_p50,10u_p50,10v_p50";
       const lat = station.lat;
       const lon = station.lon;
       
@@ -111,10 +111,10 @@ export async function GET(req: Request) {
         const feature = data.features[0];
         if (feature.properties && feature.properties.parameters) {
           // Extract temperature, precipitation, and wind data
-          const tempParam = feature.properties.parameters.t2m_p50;
-          const precipParam = feature.properties.parameters.rr_p50;
-          const uWindParam = feature.properties.parameters.u10m_p50;
-          const vWindParam = feature.properties.parameters.v10m_p50;
+          const tempParam = feature.properties.parameters["2t_p50"];
+          const precipParam = feature.properties.parameters["tp_p50"];
+          const uWindParam = feature.properties.parameters["10u_p50"];
+          const vWindParam = feature.properties.parameters["10v_p50"];
           
           const tempData = tempParam?.data || [];
           const precipData = precipParam?.data || [];
