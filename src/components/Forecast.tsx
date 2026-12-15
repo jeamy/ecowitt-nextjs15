@@ -159,7 +159,8 @@ function getWeatherEmoji(pictocode: number): string {
 
 
 export default function Forecast() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language?.startsWith("en") ? "en-GB" : "de-DE";
   const [stations, setStations] = useState<Record<string, Station[]>>({});
   const [selectedStation, setSelectedStation] = useState<string>("");
   const [forecastData, setForecastData] = useState<ForecastDataPoint[]>([]);
@@ -346,7 +347,7 @@ export default function Forecast() {
   // Group forecast data by day
   const groupedForecast = forecastData.reduce((acc: Record<string, ForecastDataPoint[]>, point) => {
     const date = new Date(point.time);
-    const day = date.toLocaleDateString("de-DE", { 
+    const day = date.toLocaleDateString(dateLocale, { 
       weekday: "short", 
       day: "2-digit", 
       month: "2-digit" 
@@ -604,7 +605,7 @@ export default function Forecast() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {meteoblueData.map((dayData, index) => {
               const date = new Date(dayData.date);
-              const dayLabel = date.toLocaleDateString("de-DE", { 
+              const dayLabel = date.toLocaleDateString(dateLocale, { 
                 weekday: "short", 
                 day: "2-digit", 
                 month: "2-digit" 
@@ -678,7 +679,7 @@ export default function Forecast() {
                         </div>
                         {dayData.windGust !== null && (
                           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-right">
-                            Böen: {dayData.windGust.toFixed(1)} km/h
+                            {t("forecast.gusts", "Böen")}: {dayData.windGust.toFixed(1)} km/h
                           </div>
                         )}
                       </div>
@@ -699,7 +700,7 @@ export default function Forecast() {
                           )}
                         </div>
                         <div className="text-xs text-gray-600 dark:text-gray-300">
-                          {t(`forecast.weather.${dayData.pictocode}`, t("forecast.weather.unknown", "Unknown"))}
+                          {t(`weather.meteoblue.${dayData.pictocode}`, t("weather.meteoblue.unknown", "Unknown"))}
                         </div>
                       </div>
                     )}
@@ -711,7 +712,7 @@ export default function Forecast() {
 
           {/* Meteoblue Meteogram */}
           <div className="mt-6">
-            <h3 className="text-lg font-semibold mb-3">📊 Meteogramm (14 Tage)</h3>
+            <h3 className="text-lg font-semibold mb-3">📊 {t("forecast.meteogram", "Meteogramm (14 Tage)")}</h3>
             <div className="border border-gray-200 dark:border-neutral-700 rounded-lg p-4 bg-white dark:bg-neutral-800 shadow-sm overflow-x-auto">
               {(() => {
                 const station = Object.values(stations).flat().find(s => s.id === selectedStation);
@@ -723,12 +724,12 @@ export default function Forecast() {
                 return (
                   meteogramFailed ? (
                     <p className="text-center text-gray-500 dark:text-gray-400 py-4">
-                      Meteogramm konnte nicht geladen werden. Prüfe deinen Meteoblue API-Key.
+                      {t("forecast.meteogramFailed", "Meteogramm konnte nicht geladen werden. Prüfe deinen Meteoblue API-Key.")}
                     </p>
                   ) : (
                     <img
                       src={meteogramUrl}
-                      alt={`Meteogramm für ${station.name}`}
+                      alt={t("forecast.meteogramAlt", { station: station.name, defaultValue: `Meteogramm für ${station.name}` })}
                       className="w-full h-auto"
                       onError={() => setMeteogramFailed(true)}
                     />
@@ -761,7 +762,7 @@ export default function Forecast() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {openMeteoData.map((dayData, index) => {
               const date = new Date(dayData.date);
-              const dayLabel = date.toLocaleDateString("de-DE", { 
+              const dayLabel = date.toLocaleDateString(dateLocale, { 
                 weekday: "short", 
                 day: "2-digit", 
                 month: "2-digit" 
@@ -835,7 +836,7 @@ export default function Forecast() {
                         </div>
                         {dayData.windGust !== null && (
                           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-right">
-                            Böen: {dayData.windGust.toFixed(1)} km/h
+                            {t("forecast.gusts", "Böen")}: {dayData.windGust.toFixed(1)} km/h
                           </div>
                         )}
                       </div>
@@ -884,7 +885,7 @@ export default function Forecast() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {openWeatherData.map((dayData, index) => {
               const date = new Date(dayData.date);
-              const dayLabel = date.toLocaleDateString("de-DE", { 
+              const dayLabel = date.toLocaleDateString(dateLocale, { 
                 weekday: "short", 
                 day: "2-digit", 
                 month: "2-digit" 
@@ -963,7 +964,7 @@ export default function Forecast() {
                         </div>
                         {dayData.windGust !== null && (
                           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-right">
-                            Böen: {dayData.windGust.toFixed(1)} km/h
+                            {t("forecast.gusts", "Böen")}: {dayData.windGust.toFixed(1)} km/h
                           </div>
                         )}
                       </div>

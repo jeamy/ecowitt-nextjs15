@@ -5,6 +5,7 @@ import {
   formatStatisticsChatAnswer,
   parseConversionQuestion,
   parseStatisticsQuestion,
+  englishQuestionToGerman,
 } from "@/lib/statisticsChat";
 import type { DailyAggregateRow } from "@/lib/statistics";
 import type { StatisticsChatHistory, StatisticsChatIntent } from "@/types/statisticsChat";
@@ -740,4 +741,40 @@ test("returns null for conversion question without previous rain value", () => {
 test("returns null for non-conversion questions", () => {
   assert.equal(parseConversionQuestion("Wie viel Regen gab es im Juli 2025?"), null);
   assert.equal(parseConversionQuestion("Was ist die Hauptstadt von Frankreich?"), null);
+});
+
+test("parses the English example questions of the chat", () => {
+  const warmer = parseStatisticsQuestion("Was 2024 warmer on average than 2025?");
+  assert.equal(warmer.operation, "compare_periods");
+  assert.equal(warmer.metric, "outdoor_temperature_avg");
+  assert.deepEqual(warmer.periods.map((p) => p.label), ["2024", "2025"]);
+
+  const rain = parseStatisticsQuestion("Was there more precipitation in 2024 or 2025?");
+  assert.equal(rain.operation, "compare_periods");
+  assert.equal(rain.metric, "precipitation_total");
+
+  const extreme = parseStatisticsQuestion("When was the highest temperature measured between 2024 and 2026?");
+  assert.equal(extreme.operation, "extreme_day");
+  assert.equal(extreme.metric, "outdoor_temperature_max");
+  assert.equal(extreme.periods[0].start, "2024-01-01");
+  assert.equal(extreme.periods[0].end, "2026-12-31");
+});
+
+test("parses further English questions like their German counterparts", () => {
+  const now = new Date("2026-12-15T12:00:00");
+  const pairs: Array<[string, string]> = [
+    ["How many frost days were there in 2025?", "Wie viele Frosttage gab es 2025?"],
+    ["How much rain fell in 2025?", "Wie viel Regen fiel 2025?"],
+    ["Which month of 2025 had the most rain?", "Welcher Monat 2025 hatte den meisten Regen?"],
+    ["On which days in 2025 was it above 30 °C?", "An welchen Tagen 2025 hatte es über 30 °C?"],
+    ["Was 2024 colder than 2025?", "War 2024 kälter als 2025?"],
+    ["Has the grassland temperature sum been reached in 2026?", "Wurde die Grünlandtemperatursumme 2026 erreicht?"],
+  ];
+  for (const [english, german] of pairs) {
+    assert.deepEqual(parseStatisticsQuestion(english, now), parseStatisticsQuestion(german, now), english);
+  }
+});
+
+test("leaves German questions unchanged", () => {
+  assert.equal(englishQuestionToGerman("War es 2024 durchschnittlich wärmer als 2025?"), "War es 2024 durchschnittlich wärmer als 2025?");
 });

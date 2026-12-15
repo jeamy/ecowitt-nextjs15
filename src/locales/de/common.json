@@ -133,7 +133,9 @@
     "highestSolar": "Höchste Solarstrahlung",
     "lowestSolar": "Niedrigste Solarstrahlung",
     "highestUvi": "Höchster UV-Index",
-    "lowestUvi": "Niedrigster UV-Index"
+    "lowestUvi": "Niedrigster UV-Index",
+    "subtitle": "Auswertung gespeicherter Wetterdaten",
+    "controlsHeading": "Zeitraum & Anzeige"
   },
   "statistics": {
     "temperature": "Temperatur",
@@ -191,7 +193,10 @@
       "noStatisticsData": "Für diesen Zeitraum sind keine Statistikdaten vorhanden.",
       "sensorMetricNotFound": "Für diesen Sensor oder Messwert konnte keine passende gespeicherte Messreihe gefunden werden.",
       "genericError": "Die Anfrage konnte nicht beantwortet werden. Bitte prüfe Zeitraum, Messwert oder Formulierung."
-    }
+    },
+    "heatmapTmin": "Kalender-Heatmap (Tages-Tmin)",
+    "heatmapTavg": "Kalender-Heatmap (Tages-Tavg)",
+    "heatmapTmax": "Kalender-Heatmap (Tages-Tmax)"
   },
   "forecast": {
     "selectStation": "Wetterstation auswählen",
@@ -202,7 +207,11 @@
     "dayTemp": "Tag",
     "precipitation": "Niederschlag",
     "wind": "Wind",
-    "noData": "Keine Prognosedaten verfügbar"
+    "noData": "Keine Prognosedaten verfügbar",
+    "gusts": "Böen",
+    "meteogram": "Meteogramm (14 Tage)",
+    "meteogramFailed": "Meteogramm konnte nicht geladen werden. Prüfe deinen Meteoblue API-Key.",
+    "meteogramAlt": "Meteogramm für {{station}}"
   },
   "analysis": {
     "demoTitle": "Demo-Daten",
@@ -306,7 +315,7 @@
     "dry": "Trocken",
     "raining": "Regen",
     "rainToday": "Regen heute",
-    "activeChannels": "{count} aktive Kanäle",
+    "activeChannels": "{{count}} aktive Kanäle",
     "graphicsEyebrow": "Visuelle Messwerte",
     "graphicsHint": "Karte anklicken, um zum Tagesverlauf zu wechseln",
     "progressionAvailable": "↻ Tagesverlauf verfügbar",

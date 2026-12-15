@@ -133,7 +133,9 @@
     "highestSolar": "Highest solar radiation",
     "lowestSolar": "Lowest solar radiation",
     "highestUvi": "Highest UV index",
-    "lowestUvi": "Lowest UV index"
+    "lowestUvi": "Lowest UV index",
+    "subtitle": "Analysis of stored weather data",
+    "controlsHeading": "Time range & view"
   },
   "statistics": {
     "temperature": "Temperature",
@@ -191,7 +193,10 @@
       "noStatisticsData": "No statistics data is available for this period.",
       "sensorMetricNotFound": "No matching stored measurement series was found for this sensor or metric.",
       "genericError": "The request could not be answered. Please check the period, metric or wording."
-    }
+    },
+    "heatmapTmin": "Calendar heatmap (daily Tmin)",
+    "heatmapTavg": "Calendar heatmap (daily Tavg)",
+    "heatmapTmax": "Calendar heatmap (daily Tmax)"
   },
   "forecast": {
     "selectStation": "Select weather station",
@@ -202,7 +207,11 @@
     "dayTemp": "Day",
     "precipitation": "Precipitation",
     "wind": "Wind",
-    "noData": "No forecast data available"
+    "noData": "No forecast data available",
+    "gusts": "Gusts",
+    "meteogram": "Meteogram (14 days)",
+    "meteogramFailed": "Meteogram could not be loaded. Check your Meteoblue API key.",
+    "meteogramAlt": "Meteogram for {{station}}"
   },
   "analysis": {
     "demoTitle": "Demo data",
@@ -302,7 +311,7 @@
     "dry": "Dry",
     "raining": "Raining",
     "rainToday": "Rain today",
-    "activeChannels": "{count} active channels",
+    "activeChannels": "{{count}} active channels",
     "graphicsEyebrow": "Visual readings",
     "graphicsHint": "Click a card to switch to the daily progression",
     "progressionAvailable": "↻ Daily progression available",

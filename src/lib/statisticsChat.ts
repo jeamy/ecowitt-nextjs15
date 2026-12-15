@@ -438,7 +438,7 @@ function asksRecordCheck(normalized: string, requestedDay: StatisticsChatPeriod 
 }
 
 function asksGrasslandTemperatureSum(normalized: string) {
-  return /gruenlandtemp|gruenland-temp|gruenland temp|\bgts\b|duengen|duenger|duengung|grassland temperature|fertili[sz]/.test(normalized);
+  return /gruenlandtemp|gruenland-temp|gruenland temp|\bgts\b|duengen|duenger|duengung|grassland temp|fertili[sz]/.test(normalized);
 }
 
 /** GTS questions: the named year, or the current year up to today. */
@@ -455,7 +455,76 @@ function grasslandIntent(years: number[], now: Date): StatisticsChatIntent {
   };
 }
 
+const ENGLISH_QUESTION_MARKER = /\b(?:the|than|how|when|which|what|did|does|were|average|highest|lowest|warmer|colder|warmest|coldest|hottest|wettest|more|fewer|less|rain|rainfall|precipitation|days|months|weather|between|temperature|temperatures)\b/;
+
+// English phrases mapped to the German keywords the parser understands.
+// Longer phrases come first so that "how many" wins over "many".
+const ENGLISH_TO_GERMAN: Array<[RegExp, string]> = [
+  [/\bhow many\b/g, "wie viele"],
+  [/\bhow much\b/g, "wie viel"],
+  [/\bhow was\b/g, "wie war"],
+  [/\bat least\b/g, "mindestens"],
+  [/\bat most\b/g, "höchstens"],
+  [/\bmore than\b/g, "mehr als"],
+  [/\b(?:less|fewer|lower) than\b/g, "weniger als"],
+  [/\b(?:greater|higher) than\b/g, "größer als"],
+  [/\bon average\b/g, "durchschnittlich"],
+  [/\b(?:so far|until now|up to now|this year)\b/g, "bisher"],
+  [/\b(?:in total|overall|total)\b/g, "insgesamt"],
+  [/\b(?:feels like|felt|apparent)\b/g, "gefühlt"],
+  [/\bwind speeds?\b/g, "windgeschwindigkeit"],
+  [/\bdata coverage\b|\bavailability\b/g, "datenabdeckung"],
+  [/\bfrost days?\b/g, "frosttage"],
+  [/\bice days?\b/g, "eistage"],
+  [/\bsummer days?\b/g, "sommertage"],
+  [/\b(?:hot|tropical) days?\b/g, "hitzetage"],
+  [/\bstrongest gusts?\b/g, "höchste böen"],
+  [/\bgusts?\b/g, "böen"],
+  [/\b(?:average|mean)\b/g, "durchschnitt"],
+  [/\bwarmer\b/g, "wärmer"],
+  [/\bcolder\b/g, "kälter"],
+  [/\b(?:warmest|hottest)\b/g, "wärmste"],
+  [/\bcoldest\b/g, "kälteste"],
+  [/\bwettest\b/g, "nassesten"],
+  [/\b(?:highest|maximum|max)\b/g, "höchste"],
+  [/\b(?:lowest|minimum|min)\b/g, "niedrigste"],
+  [/\bprecipitation\b/g, "niederschlag"],
+  [/\b(?:rained|rainfall|rain)\b/g, "regen"],
+  [/\btemperatures?\b/g, "temperatur"],
+  [/\bweather\b/g, "wetter"],
+  [/\bdays\b/g, "tage"],
+  [/\bday\b/g, "tag"],
+  [/\bmonths\b/g, "monate"],
+  [/\bmonth\b/g, "monat"],
+  [/\byears?\b/g, "jahr"],
+  [/\bwhen\b/g, "wann"],
+  [/\bmeasured\b/g, "gemessen"],
+  [/\bbetween\b/g, "zwischen"],
+  [/\band\b/g, "und"],
+  [/\bor\b/g, "oder"],
+  [/\bthan\b/g, "als"],
+  [/\bmore\b/g, "mehr"],
+  [/\b(?:less|fewer)\b/g, "weniger"],
+  [/\b(?:compare|comparison|versus|vs)\b/g, "vergleich"],
+  [/\b(?:rank|ranking)\b/g, "rangliste"],
+  [/\blist\b/g, "liste"],
+  [/\bwhich\b/g, "welcher"],
+  [/\b(?:below|under)\b/g, "unter"],
+  [/\b(?:above|over)\b/g, "über"],
+  [/\b(?:record|ever)\b/g, "rekord"],
+  [/\bwas it\b/g, "war es"],
+  [/\b(?:was|were)\b/g, "war"],
+];
+
+/** Rewrites an English question into the German keywords of the parser; German questions pass unchanged. */
+export function englishQuestionToGerman(message: string) {
+  const lower = message.normalize("NFKC").toLocaleLowerCase("en-US");
+  if (!ENGLISH_QUESTION_MARKER.test(lower)) return message;
+  return ENGLISH_TO_GERMAN.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), lower);
+}
+
 export function parseStatisticsQuestion(message: string, now = new Date()): StatisticsChatIntent {
+  message = englishQuestionToGerman(message);
   const normalized = normalizeQuestion(message);
   // Before every other branch: "Grünlandtemperatursumme" contains "temperatur"
   // and "ab 200" would read as a threshold question.

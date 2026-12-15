@@ -1601,7 +1601,7 @@ function renderMainCharts(data: DataResp, xBase: number | null, minuteData: Data
         const outsideCol = (data.header || []).find(h => h.startsWith("Temperatur Aussen"));
         if (!outsideCol) return null;
         const series: LineSeries = {
-          id: outsideCol,
+          id: `${t('fields.outdoorTemperature')} (°C)`,
           color: COLORS[0],
           points: rows.map((r, idx) => ({ x: xVals[idx], y: numOrNaN(r[outsideCol]) })),
         };
@@ -1781,7 +1781,7 @@ function renderMainCharts(data: DataResp, xBase: number | null, minuteData: Data
         const insideCol = (data.header || []).find(h => h.startsWith("Temperatur Innen"));
         if (!insideCol) return null;
         const series: LineSeries = {
-          id: insideCol,
+          id: `${t('fields.indoorTemperature')} (°C)`,
           color: COLORS[2],
           points: rows.map((r, idx) => ({ x: xVals[idx], y: numOrNaN(r[insideCol]) })),
         };
