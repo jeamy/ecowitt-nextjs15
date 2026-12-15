@@ -46,6 +46,10 @@ Aktuelle Version mit englischer Oberflaeche. Stationskoordinaten und Stationsnam
 | --- | --- |
 | ![Statistics](docs/screenshots/statistics.jpg) | ![Statistics: Heatmaps](docs/screenshots/statistics-heatmap.jpg) |
 
+#### Statistik-Chat
+
+![Statistics chat](docs/screenshots/statistics-chat.jpg)
+
 ## Technik
 
 - Next.js `16.5` mit App Router
