@@ -4,29 +4,52 @@ Dashboard fuer Ecowitt- und DNT-WLAN-Wetterstationen mit Live-Daten, lokaler CSV
 
 ## Funktionsumfang
 
-- **Echtzeit**: aktuelle Ecowitt-API-v3-Daten ueber einen serverseitigen Proxy und Cache.
-- **Grafik**: Gauges fuer Temperatur, Luftfeuchte, Wind, Luftdruck, Regen, Solarstrahlung, UV und CH1-CH8.
-- **Prognose**: Forecasts aus Geosphere Austria, Open-Meteo DWD ICON, optional Meteoblue und OpenWeatherMap.
-- **Analyse**: Forecast-Genauigkeit gegen lokal gemessene Wetterdaten mit MAE/RMSE.
-- **Gespeicherte Daten**: interaktive Chart.js-Zeitreihen fuer Main- und Allsensors-CSV-Daten.
-- **Statistik**: Jahres-, Monats-, Bereichs- und Kanalstatistiken aus DuckDB/Parquet.
+- **Echtzeit**: aktuelle Ecowitt-API-v3-Daten ueber einen serverseitigen Proxy und Cache, Tages-Min/Max, Sonnen- und Mondzeiten sowie Kanalsensoren CH1-CH8.
+- **Grafik**: Gauges fuer Temperatur, Luftfeuchte, Wind, Luftdruck, Regen, Solarstrahlung, UV und CH1-CH8; jede Karte laesst sich auf den Tagesverlauf umschalten.
+- **Prognose**: Forecasts aus Geosphere Austria, Open-Meteo DWD ICON, optional Meteoblue (inkl. Meteogramm) und OpenWeatherMap.
+- **Analyse**: Forecast-Genauigkeit gegen lokal gemessene Wetterdaten mit MAE und taeglichen Vergleichen.
+- **Gespeicherte Daten**: interaktive Chart.js-Zeitreihen fuer Main- und Allsensors-CSV-Daten mit Kennzahlen pro Zeitraum.
+- **Statistik**: Jahres-, Monats-, Bereichs- und Kanalstatistiken aus DuckDB/Parquet, Kalender-Heatmaps und Top-5-Listen.
 - **Statistik-Chat**: lokale Vergleichs-, Schwellenwert- und Extremwertabfragen mit Verlauf/Cache sowie optionalem internem PI-Sidecar.
-- **Internationalisierung**: Deutsch und Englisch via `i18next`.
+- **Gruenlandtemperatursumme (GTS)**: Antwort im Statistik-Chat und einmal jaehrlich eine Mail, sobald 200 °C erreicht sind.
+- **Darstellung**: Deutsch und Englisch via `i18next`, heller und dunkler Modus.
 
 ## Screenshots
 
-| Grafik | Grafik 2 |
-| --- | --- |
-| ![Grafik](Grafik.png) | ![Grafik 2](Grafik2.png) |
+Aktuelle Version mit englischer Oberflaeche. Stationskoordinaten und Stationsname sind ausgeblendet.
 
-| Echtzeit | Archiv |
+### Realtime
+
+| Aktuelle Werte | Sonne, Mond und Kanalsensoren |
 | --- | --- |
-| ![Echtzeit](Echtzeit.png) | ![Archiv](Archiv.png) |
+| ![Realtime](docs/screenshots/realtime.jpg) | ![Realtime: Sonne, Mond, Kanaele](docs/screenshots/realtime-sun-moon-channels.jpg) |
+
+### Graphics und Forecast
+
+| Graphics (Gauges und Tagesverlauf) | Forecast |
+| --- | --- |
+| ![Graphics](docs/screenshots/graphics.jpg) | ![Forecast](docs/screenshots/forecast.jpg) |
+
+### Analysis
+
+![Analysis](docs/screenshots/analysis.jpg)
+
+### Saved Data
+
+| Hauptsensoren | Kanalsensoren CH1-CH8 |
+| --- | --- |
+| ![Saved Data](docs/screenshots/saved-data.jpg) | ![Saved Data: Kanaele](docs/screenshots/saved-data-channels.jpg) |
+
+### Statistics
+
+| Statistik-Chat und Jahreskennzahlen | Heatmaps und Top-5 |
+| --- | --- |
+| ![Statistics](docs/screenshots/statistics.jpg) | ![Statistics: Heatmaps](docs/screenshots/statistics-heatmap.jpg) |
 
 ## Technik
 
-- Next.js `16.2.4` mit App Router
-- React `19.2`
+- Next.js `16.5` mit App Router
+- React `19.3`
 - TypeScript `6`
 - Tailwind CSS `4`
 - DuckDB via `@duckdb/node-api`
@@ -86,6 +109,8 @@ PI-Sidecar ausgelesenen Variablen mit Defaults und Kommentaren; die wichtigsten:
 | `PI_SIDECAR_PROVIDER`, `PI_SIDECAR_MODEL` | Provider (`openai` \| `anthropic` \| `ollama`) und Modell fuer den Sidecar. Cloud-API-Keys werden nur ueber `.env` an den Compose-Service gegeben. |
 | `PI_SIDECAR_OLLAMA_BASE_URL` | Aktiviert lokale Ollama-Modelle (kein API-Key noetig). Im Container den Host ueber `http://host.docker.internal:11434/v1` erreichen; Standard `http://localhost:11434/v1`. Optionale Modellliste: `PI_SIDECAR_OLLAMA_MODELS`. |
 | `STATISTICS_CHAT_STORAGE_DIR` | Persistenter Verlauf und Antwort-Cache, standardmaessig `data/statistics_chat`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | SMTP-Versand; Mail ist deaktiviert, solange `SMTP_HOST` oder `MAIL_FROM` leer ist. |
+| `GTS_ALERT_TO` | Empfaenger (kommagetrennt) der jaehrlichen GTS-Mail und der Testmail. |
 
 Admin-Routen akzeptieren entweder `Authorization: Bearer <token>` oder `x-admin-token: <token>`.
 
@@ -150,6 +175,7 @@ Diese Datenpfade sind in `.gitignore` ausgeschlossen.
 - Statistik-Warmup: berechnet Statistik-Caches beim Start und danach taeglich neu.
 - Forecast-Poller: speichert Forecasts fuer `FORECAST_STATION_ID` taeglich im Zeitfenster 20:00-20:30 und fuehrt beim Start/Catchup nach Bedarf einen Lauf aus.
 - Forecast-Analyse: vergleicht gespeicherte Forecasts mit lokalen Main-Daten und schreibt Ergebnisse in DuckDB.
+- GTS-Pruefung: alle 6 Stunden; meldet das Erreichen von 200 °C einmal pro Jahr per Mail. Aeltere Ueberschreitungen (`GTS_ALERT_MAX_AGE_DAYS`) werden ohne Mail vermerkt.
 
 ## Scripts
 
@@ -205,6 +231,7 @@ Admin:
 
 - `POST /api/statistics/update`
 - `POST /api/temp-minmax/update`
+- `POST /api/notify/gts/test` - GTS-Testmail an `GTS_ALERT_TO`
 
 ### Forecast und Analyse
 
